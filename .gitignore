@@ -1,0 +1,29 @@
+# Blender binaries & backups
+*.blend
+*.blend1
+*.blend2
+*.blend@
+
+# Exported 3D & generated texture artifacts
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.mtl
+painted_textures/
+exports/
+renders/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
