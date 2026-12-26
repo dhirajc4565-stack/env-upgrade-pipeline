@@ -8,11 +8,11 @@ Designed for clean, bold, non-neon aesthetics that export reliably from Blender 
 
 ```text
 env-upgrade-pipeline/
-├── SKILL.md                          # Main skill definition and rules
+├── SKILL.md                          # Main skill definition and finalized rules
 ├── README.md                         # Overview, usage, and roadmap
 ├── .gitignore                        # Local Blender/export/cache ignores
 └── scripts/
-    └── generate_painted_foliage.py   # Procedural hand-painted RGBA leaf, grass, and petal generator
+    └── generate_painted_foliage.py   # Hand-painted foliage, grass, petal, and opaque blade generator
 ```
 
 ## The 5-Stage Pipeline
@@ -23,10 +23,11 @@ env-upgrade-pipeline/
    - Modular shape-grammar structures with verified roof-to-pillar contact and zero light leaks.
 2. **Density & Surface (Scattering & Materials)**
    - Instanced foliage and props with randomized scale, rotation, and tint variation.
-   - Baked PBR maps, slope/height moss blending, and crisp matte rock/wood surfaces.
-   - Hand-painted RGBA textures (painterly brushstrokes, veins, clean alpha) for stylized foliage, grass, and drifting petals instead of noisy photo overlays or flat plastic.
+   - Multi-point raycast-snapped placement with bottom-center pivots sunk slightly below the lowest footprint corner, excluding riverbeds, dry lakebeds, water zones, and steep slopes (no flat moss/dirt base pads under grass on slopes).
+   - For natural outdoor maps and riverbanks in Roblox Studio, prefer Roblox Smooth Terrain (`Grass`, `LeafyGrass`, `Mud`, `Rock`, optional `Terrain.Decoration`) over flat mesh slabs.
+   - Alpha-padded hand-painted textures (mid-tone RGB at alpha `0`, never `(0, 0, 0, 0)`) to prevent black mipmap borders, and curved 3D blade geometry with opaque painted textures or padded `MeshPart.TextureID` rather than `SurfaceAppearance.AlphaMode = Transparency` on overlapping cards.
 3. **Grounding (Shadows & Contact)**
-   - Crevice and ground-contact Ambient Occlusion (baked where helpful for Roblox).
+   - Crevice and ground-contact Ambient Occlusion (including dark root AO gradients on the bottom 15% of grass blades).
    - Soft shadow tuning for clear depth separation without crushed black artifacts.
 4. **Light, Water & Atmosphere**
    - Multi-level moving water with ripples, foam, transparency, and reflections.
@@ -55,17 +56,16 @@ Requires Python 3 with Pillow (`pip install pillow`):
 python scripts/generate_painted_foliage.py
 ```
 
-Outputs three crisp RGBA PNGs to `./painted_textures/`:
+Outputs four PNGs to `./painted_textures/`:
 
-- `painted_foliage_leaf.png` (512x512 leaf cluster)
-- `painted_grass_tuft.png` (512x512 grass tuft)
-- `painted_blossom_petal.png` (256x256 notched sakura petal)
-
-Apply them in Roblox Studio using `SurfaceAppearance` (`AlphaMode = Transparency`, `DoubleSided = true`), crossed RGBA `Decal` cards with per-cluster color tinting, and shaped `ParticleEmitter` textures (never default circular sprites for petals or leaves).
+- `painted_foliage_leaf.png` (512x512 leaf cluster, alpha-padded mid-tone green background)
+- `painted_grass_tuft.png` (512x512 grass tuft, alpha-padded mid-tone green background)
+- `painted_blossom_petal.png` (256x256 notched sakura petal, alpha-padded sakura pink background)
+- `painted_blade_opaque.png` (256x256 opaque painterly blade gradient with bottom 15% dark root AO for zero-flicker curved 3D foliage meshes)
 
 ## Planned / Next
 
 - Automated Blender-to-Roblox PBR baking and GLB export helper script.
-- Reusable Roblox Studio Luau presets for golden-hour and blue-hour lighting, soft shadow defaults, and restrained bloom.
-- Additional hand-painted RGBA generators for reeds, ferns, wildflowers, and water foam/caustics.
+- Reusable Roblox Studio Luau presets for Smooth Terrain conversion, golden-hour/blue-hour lighting, soft shadow defaults, and restrained bloom.
+- Additional hand-painted texture generators for reeds, ferns, wildflowers, and water foam/caustics.
 - Expanded exit-check checklist for vertex budgets, LODs, and runtime performance in larger maps.
